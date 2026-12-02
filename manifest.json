@@ -1,0 +1,11 @@
+{
+  "name": "ANON LINK",
+  "short_name": "ANON LINK",
+  "description": "匿名で直接つながるP2Pチャット",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07111f",
+  "theme_color": "#07111f",
+  "orientation": "portrait"
+}
