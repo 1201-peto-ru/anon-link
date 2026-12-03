@@ -5,13 +5,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080b16">
+  <meta name="description" content="ANON LINK - Serverless P2P Chat">
   <title>ANON LINK</title>
 
   <style>
     :root {
       --bg: #080b16;
-      --panel: #10182a;
-      --panel2: #151f35;
+      --panel: #111a2d;
+      --panel2: #0b1221;
       --cyan: #22d3ee;
       --purple: #a78bfa;
       --pink: #f472b6;
@@ -19,6 +20,7 @@
       --muted: #8da0bd;
       --green: #4ade80;
       --red: #fb7185;
+      --border: #29415e;
     }
 
     * {
@@ -28,21 +30,21 @@
     body {
       margin: 0;
       min-height: 100vh;
+      color: var(--text);
       background:
         radial-gradient(circle at 15% 10%, #142b4c 0, transparent 35%),
         radial-gradient(circle at 85% 85%, #29153f 0, transparent 35%),
         var(--bg);
-      color: var(--text);
       font-family: system-ui, sans-serif;
     }
 
-    button, textarea, input {
+    button, textarea {
       font: inherit;
     }
 
     .container {
       width: min(760px, 92%);
-      margin: 0 auto;
+      margin: auto;
       padding: 35px 0 60px;
     }
 
@@ -68,7 +70,7 @@
 
     .panel {
       background: linear-gradient(145deg, #121c30ee, #0c1221ee);
-      border: 1px solid #29415e;
+      border: 1px solid var(--border);
       border-radius: 18px;
       padding: 22px;
       margin-bottom: 18px;
@@ -91,10 +93,12 @@
       padding: 12px 14px;
       border-radius: 10px;
       background: #17243a;
-      border: 1px solid #2d4565;
+      border: 1px solid var(--border);
       font-size: 13px;
       margin-bottom: 18px;
       color: var(--muted);
+      line-height: 1.6;
+      overflow-wrap: anywhere;
     }
 
     .status.connected {
@@ -109,6 +113,13 @@
       background: #2a1420;
     }
 
+    label {
+      display: block;
+      margin: 17px 0 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
     textarea {
       display: block;
       width: 100%;
@@ -116,7 +127,7 @@
       resize: vertical;
       background: #080e1b;
       color: var(--cyan);
-      border: 1px solid #29415e;
+      border: 1px solid var(--border);
       border-radius: 10px;
       padding: 13px;
       outline: none;
@@ -132,13 +143,6 @@
 
     textarea::placeholder {
       color: #657895;
-    }
-
-    label {
-      display: block;
-      margin: 15px 0 8px;
-      font-size: 12px;
-      color: var(--muted);
     }
 
     button {
@@ -192,10 +196,10 @@
     }
 
     .chat-window {
-      height: 260px;
+      height: 280px;
       overflow-y: auto;
       background: #080e1b;
-      border: 1px solid #29415e;
+      border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
       margin-bottom: 12px;
@@ -249,12 +253,23 @@
 
     .notice {
       border-left: 3px solid var(--purple);
-      padding: 10px 13px;
+      padding: 12px 13px;
       background: #1b1931;
       border-radius: 5px;
       font-size: 12px;
       color: #c4b5fd;
-      line-height: 1.7;
+      line-height: 1.8;
+    }
+
+    .help {
+      padding: 12px;
+      border: 1px solid #334568;
+      border-radius: 10px;
+      background: #111a2d;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+      margin-top: 15px;
     }
 
     .footer {
@@ -302,22 +317,27 @@
 
       <p>
         接続コードを作成した人は、そのコードを相手に送ってください。
-        相手はコードを入力して同じ接続ボタンを押します。
+        相手はコードを入力して接続ボタンを押します。
         返信コードが届いたら、最初の人も同じ操作をしてください。
       </p>
 
-      <label for="inputCode">相手から受け取った接続コード</label>
+      <label for="inputCode">相手から受け取ったコード</label>
+
       <textarea
         id="inputCode"
-        placeholder="相手の接続コードをここに貼り付けます。最初に接続する場合は空欄のままでOKです。"
+        placeholder="相手の接続コードを貼り付けてください。最初に接続する場合は空欄でOKです。"
         spellcheck="false"
+        autocomplete="off"
       ></textarea>
 
       <button id="mainButton" class="primary">
         接続コードを作成
       </button>
 
-      <label for="outputCode">あなたの接続コード・返信コード</label>
+      <label for="outputCode">
+        あなたの接続コード・返信コード
+      </label>
+
       <textarea
         id="outputCode"
         class="code-output"
@@ -329,9 +349,9 @@
         コードをコピー
       </button>
 
-      <p id="connectionHelp">
+      <div id="connectionHelp" class="help">
         最初は入力欄を空欄にして、接続コードを作成してください。
-      </p>
+      </div>
     </section>
 
     <section class="panel">
@@ -349,6 +369,7 @@
           placeholder="メッセージを入力..."
           disabled
         ></textarea>
+
         <button id="sendButton" class="send-button" disabled>
           送信
         </button>
@@ -357,6 +378,7 @@
 
     <section class="panel">
       <h2>03 / CONTROL</h2>
+
       <button id="resetButton" class="danger small-button">
         切断・リセット
       </button>
@@ -364,12 +386,13 @@
 
     <section class="panel">
       <h2>04 / SECURITY</h2>
+
       <div class="notice">
-        ・このアプリは接続情報やメッセージを運営サーバーに送信しません。<br>
-        ・接続コードは圧縮形式であり、暗号化された秘密情報ではありません。<br>
+        ・チャット内容や接続コードを運営サーバーに中継しません。<br>
         ・接続コードにはネットワーク情報が含まれる場合があります。信頼できる相手にだけ共有してください。<br>
-        ・相手側でメッセージを保存、撮影される可能性があります。<br>
-        ・サーバーを使わないため、異なるネットワーク間では接続できない場合があります。
+        ・接続コードの圧縮は暗号化ではありません。<br>
+        ・相手がメッセージを保存・撮影する可能性があります。<br>
+        ・STUN/TURNを使わないため、ネットワーク環境によっては接続できません。
       </div>
     </section>
 
@@ -382,7 +405,8 @@
   <script>
     // ==========================================
     // ANON LINK
-    // Serverless P2P / Compressed manual signaling
+    // Serverless P2P Chat
+    // Manual compressed signaling
     // ==========================================
 
     const statusBox = document.getElementById("status");
@@ -398,13 +422,14 @@
 
     let peer = null;
     let dataChannel = null;
-
     let role = null;
     let stage = "idle";
     let busy = false;
+    let failureReported = false;
+    let connectionTimer = null;
 
     // ------------------------------------------
-    // Status
+    // UI
     // ------------------------------------------
 
     function setStatus(message, type = "") {
@@ -417,6 +442,11 @@
       mainButton.disabled = disabled;
     }
 
+    function setChatEnabled(enabled) {
+      messageInput.disabled = !enabled;
+      sendButton.disabled = !enabled;
+    }
+
     function addMessage(text, type = "system") {
       const item = document.createElement("div");
       item.className = "message " + type;
@@ -426,20 +456,22 @@
       messages.scrollTop = messages.scrollHeight;
     }
 
-    function setChatEnabled(enabled) {
-      messageInput.disabled = !enabled;
-      sendButton.disabled = !enabled;
+    function clearConnectionTimer() {
+      if (connectionTimer) {
+        clearTimeout(connectionTimer);
+        connectionTimer = null;
+      }
     }
 
     // ------------------------------------------
-    // Base64 URL
+    // Code conversion
     // ------------------------------------------
 
     function bytesToBase64Url(bytes) {
       let binary = "";
 
-      for (let i = 0; i < bytes.length; i++) {
-        binary += String.fromCharCode(bytes[i]);
+      for (const byte of bytes) {
+        binary += String.fromCharCode(byte);
       }
 
       return btoa(binary)
@@ -478,7 +510,9 @@
           : window.DecompressionStream;
 
       if (!StreamClass) {
-        throw new Error("このブラウザは圧縮機能に対応していません。");
+        throw new Error(
+          "このブラウザは圧縮機能に対応していません。"
+        );
       }
 
       const stream = new Blob([bytes])
@@ -499,13 +533,16 @@
       const original = new TextEncoder().encode(json);
 
       try {
-        const compressed = await transformBytes(original, "compress");
+        const compressed = await transformBytes(
+          original,
+          "compress"
+        );
 
         if (compressed.length < original.length) {
           return "AL2.Z." + bytesToBase64Url(compressed);
         }
       } catch (error) {
-        console.warn("圧縮を使用できません。通常形式に切り替えます。", error);
+        console.warn("圧縮できません。通常形式を使用します。", error);
       }
 
       return "AL2.R." + bytesToBase64Url(original);
@@ -514,25 +551,32 @@
     async function decodeSignal(code) {
       const parts = code.trim().split(".");
 
-      if (parts.length !== 3 || parts[0] !== "AL2") {
+      if (
+        parts.length !== 3 ||
+        parts[0] !== "AL2" ||
+        !parts[2]
+      ) {
         throw new Error("接続コードの形式が正しくありません。");
       }
 
-      const format = parts[1];
       const bytes = base64UrlToBytes(parts[2]);
 
       let decodedBytes;
 
-      if (format === "Z") {
-        decodedBytes = await transformBytes(bytes, "decompress");
-      } else if (format === "R") {
+      if (parts[1] === "Z") {
+        decodedBytes = await transformBytes(
+          bytes,
+          "decompress"
+        );
+      } else if (parts[1] === "R") {
         decodedBytes = bytes;
       } else {
-        throw new Error("対応していない接続コードです。");
+        throw new Error("未対応の接続コードです。");
       }
 
-      const json = new TextDecoder().decode(decodedBytes);
-      const data = JSON.parse(json);
+      const data = JSON.parse(
+        new TextDecoder().decode(decodedBytes)
+      );
 
       if (
         !data ||
@@ -550,45 +594,161 @@
     }
 
     // ------------------------------------------
+    // ICE diagnostics
+    // ------------------------------------------
+
+    function countCandidates(sdp) {
+      if (!sdp) return 0;
+
+      const matches = sdp.match(/^a=candidate:/gm);
+
+      return matches ? matches.length : 0;
+    }
+
+    function countHostCandidates(sdp) {
+      if (!sdp) return 0;
+
+      const matches = sdp.match(
+        /^a=candidate:.* typ host(?: |$)/gm
+      );
+
+      return matches ? matches.length : 0;
+    }
+
+    function diagnoseConnection() {
+      if (!peer) return;
+
+      const localSdp =
+        peer.localDescription?.sdp || "";
+
+      const remoteSdp =
+        peer.remoteDescription?.sdp || "";
+
+      const localCount = countCandidates(localSdp);
+      const remoteCount = countCandidates(remoteSdp);
+
+      const localHost = countHostCandidates(localSdp);
+      const remoteHost = countHostCandidates(remoteSdp);
+
+      const details = {
+        connectionState: peer.connectionState,
+        iceConnectionState: peer.iceConnectionState,
+        iceGatheringState: peer.iceGatheringState,
+        signalingState: peer.signalingState,
+        localCandidates: localCount,
+        remoteCandidates: remoteCount,
+        localHostCandidates: localHost,
+        remoteHostCandidates: remoteHost
+      };
+
+      console.table(details);
+
+      if (localCount === 0 || remoteCount === 0) {
+        setStatus(
+          "接続失敗：接続候補が不足しています。",
+          "error"
+        );
+
+        connectionHelp.textContent =
+          "接続情報が不完全な可能性があります。両端末でリセットし、新しいコードを交換してください。";
+
+      } else {
+        setStatus(
+          "接続失敗：端末間の通信を確立できませんでした。",
+          "error"
+        );
+
+        connectionHelp.textContent =
+          "同じWi-Fiでも、ルーターの端末間通信制限、ゲストWi-Fi、ブラウザのネットワーク制限などが原因の可能性があります。";
+
+        addMessage(
+          "診断：双方の接続候補は確認できましたが、通信経路を確立できませんでした。"
+        );
+      }
+
+      addMessage(
+        "診断結果：自分側 " + localCount +
+        " 件 / 相手側 " + remoteCount + " 件"
+      );
+    }
+
+    // ------------------------------------------
     // ICE gathering
     // ------------------------------------------
 
     function waitForIceGathering(pc) {
-      return new Promise((resolve) => {
+      return new Promise((resolve, reject) => {
         if (pc.iceGatheringState === "complete") {
-          resolve(true);
+          resolve();
           return;
         }
 
         let finished = false;
+        let timer;
 
-        const finish = (complete) => {
-          if (finished) return;
-          finished = true;
-
+        function cleanup() {
           clearTimeout(timer);
+
           pc.removeEventListener(
             "icegatheringstatechange",
             checkState
           );
 
-          resolve(complete);
-        };
+          pc.removeEventListener(
+            "signalingstatechange",
+            checkState
+          );
+        }
 
-        const checkState = () => {
-          if (pc.iceGatheringState === "complete") {
-            finish(true);
+        function finish() {
+          if (finished) return;
+
+          finished = true;
+          cleanup();
+          resolve();
+        }
+
+        function checkState() {
+          if (pc.signalingState === "closed") {
+            if (finished) return;
+
+            finished = true;
+            cleanup();
+
+            reject(
+              new Error("接続が途中で終了しました。")
+            );
+
+            return;
           }
-        };
 
-        const timer = setTimeout(() => {
-          finish(false);
-        }, 15000);
+          if (pc.iceGatheringState === "complete") {
+            finish();
+          }
+        }
 
         pc.addEventListener(
           "icegatheringstatechange",
           checkState
         );
+
+        pc.addEventListener(
+          "signalingstatechange",
+          checkState
+        );
+
+        timer = setTimeout(() => {
+          if (finished) return;
+
+          finished = true;
+          cleanup();
+
+          reject(
+            new Error(
+              "30秒以内に接続候補の収集が完了しませんでした。ネットワークを確認してください。"
+            )
+          );
+        }, 30000);
 
         checkState();
       });
@@ -598,95 +758,9 @@
     // Peer connection
     // ------------------------------------------
 
-    function createPeer() {
-      closePeer();
-
-      // サーバーを使わないためSTUN/TURNは設定しない
-      peer = new RTCPeerConnection({
-        iceServers: []
-      });
-
-      peer.onconnectionstatechange = () => {
-        if (!peer) return;
-
-        const state = peer.connectionState;
-
-        if (state === "connected") {
-          stage = "connected";
-
-          setStatus("接続完了！チャットを開始できます。", "connected");
-          setChatEnabled(true);
-          setMainButton("接続済み", true);
-
-          addMessage("P2P接続が完了しました。");
-        }
-
-        if (state === "connecting") {
-          setStatus("相手の端末に接続しています...");
-        }
-
-        if (state === "disconnected") {
-          setStatus("接続が一時的に切断されました。");
-        }
-
-        if (state === "failed") {
-          setStatus(
-            "接続に失敗しました。ネットワーク環境を確認してください。",
-            "error"
-          );
-          setChatEnabled(false);
-          setMainButton("接続できませんでした", true);
-        }
-
-        if (state === "closed") {
-          setStatus("接続を終了しました。");
-        }
-      };
-
-      peer.oniceconnectionstatechange = () => {
-        if (!peer) return;
-
-        if (peer.iceConnectionState === "failed") {
-          setStatus(
-            "通信経路を確立できませんでした。別のネットワークでは接続できない場合があります。",
-            "error"
-          );
-        }
-      };
-
-      peer.ondatachannel = (event) => {
-        setupDataChannel(event.channel);
-      };
-
-      return peer;
-    }
-
-    function setupDataChannel(channel) {
-      dataChannel = channel;
-
-      dataChannel.onopen = () => {
-        stage = "connected";
-        setStatus("接続完了！チャットを開始できます。", "connected");
-        setChatEnabled(true);
-        setMainButton("接続済み", true);
-        addMessage("チャットが利用可能になりました。");
-      };
-
-      dataChannel.onclose = () => {
-        setChatEnabled(false);
-        addMessage("通信が終了しました。");
-      };
-
-      dataChannel.onerror = () => {
-        setStatus("データ通信でエラーが発生しました。", "error");
-      };
-
-      dataChannel.onmessage = (event) => {
-        addMessage(event.data, "other");
-      };
-    }
-
     function closePeer() {
+      clearConnectionTimer();
+
       if (dataChannel) {
         dataChannel.onopen = null;
         dataChannel.onclose = null;
@@ -713,6 +787,168 @@
       }
     }
 
+    function setupDataChannel(channel) {
+      dataChannel = channel;
+
+      dataChannel.onopen = () => {
+        clearConnectionTimer();
+
+        stage = "connected";
+
+        setStatus(
+          "接続完了！チャットを開始できます。",
+          "connected"
+        );
+
+        setChatEnabled(true);
+        setMainButton("接続済み", true);
+
+        connectionHelp.textContent =
+          "P2P接続が完了しました。メッセージを送信できます。";
+
+        addMessage("P2P接続が完了しました。");
+      };
+
+      dataChannel.onclose = () => {
+        setChatEnabled(false);
+        addMessage("通信が終了しました。");
+      };
+
+      dataChannel.onerror = () => {
+        setStatus(
+          "データ通信でエラーが発生しました。",
+          "error"
+        );
+      };
+
+      dataChannel.onmessage = (event) => {
+        addMessage(event.data, "other");
+      };
+    }
+
+    function createPeer() {
+      closePeer();
+
+      failureReported = false;
+
+      // STUN / TURNを使用しない
+      // ローカル候補による直接接続を試す
+      peer = new RTCPeerConnection({
+        iceServers: [],
+        iceTransportPolicy: "all"
+      });
+
+      peer.onconnectionstatechange = () => {
+        if (!peer) return;
+
+        const state = peer.connectionState;
+
+        console.log("Connection state:", state);
+
+        if (state === "connected") {
+          clearConnectionTimer();
+
+          stage = "connected";
+
+          setStatus(
+            "接続完了！チャットを開始できます。",
+            "connected"
+          );
+
+          setChatEnabled(true);
+          setMainButton("接続済み", true);
+        }
+
+        if (state === "connecting") {
+          setStatus(
+            "端末同士の通信を確認しています..."
+          );
+        }
+
+        if (state === "disconnected") {
+          setStatus(
+            "通信が一時的に切断されました。"
+          );
+        }
+
+        if (
+          state === "failed" &&
+          !failureReported
+        ) {
+          failureReported = true;
+          stage = "failed";
+
+          clearConnectionTimer();
+          setChatEnabled(false);
+
+          setMainButton(
+            "接続失敗：下のリセットを押してください",
+            true
+          );
+
+          diagnoseConnection();
+        }
+      };
+
+      peer.oniceconnectionstatechange = () => {
+        if (!peer) return;
+
+        console.log(
+          "ICE state:",
+          peer.iceConnectionState
+        );
+      };
+
+      peer.onicegatheringstatechange = () => {
+        if (!peer) return;
+
+        console.log(
+          "ICE gathering:",
+          peer.iceGatheringState
+        );
+      };
+
+      peer.onicecandidateerror = (event) => {
+        console.warn(
+          "ICE candidate error:",
+          event.errorCode,
+          event.errorText
+        );
+      };
+
+      peer.ondatachannel = (event) => {
+        setupDataChannel(event.channel);
+      };
+
+      return peer;
+    }
+
+    function startConnectionTimeout() {
+      clearConnectionTimer();
+
+      connectionTimer = setTimeout(() => {
+        if (
+          !peer ||
+          peer.connectionState === "connected" ||
+          peer.connectionState === "closed"
+        ) {
+          return;
+        }
+
+        if (peer.connectionState === "failed") {
+          return;
+        }
+
+        setStatus(
+          "接続に時間がかかっています。ネットワーク環境を確認してください。",
+          "error"
+        );
+
+        connectionHelp.textContent =
+          "まだ接続処理が続いています。相手側も接続操作を完了しているか確認してください。";
+      }, 25000);
+    }
+
     // ------------------------------------------
     // Create offer
     // ------------------------------------------
@@ -726,38 +962,52 @@
 
       const pc = createPeer();
 
-      const channel = pc.createDataChannel("anon-link-chat");
+      const channel = pc.createDataChannel(
+        "anon-link-chat"
+      );
+
       setupDataChannel(channel);
 
       const offer = await pc.createOffer();
 
       await pc.setLocalDescription(offer);
 
-      const complete = await waitForIceGathering(pc);
+      setStatus(
+        "接続候補を収集しています。しばらくお待ちください..."
+      );
 
-      if (pc.signalingState !== "have-local-offer") {
-        throw new Error("接続情報の作成状態が正しくありません。");
+      await waitForIceGathering(pc);
+
+      const candidateCount = countCandidates(
+        pc.localDescription.sdp
+      );
+
+      if (candidateCount === 0) {
+        throw new Error(
+          "接続候補が見つかりません。ブラウザとWi-Fiを確認してください。"
+        );
       }
 
-      const code = await encodeSignal(pc.localDescription);
+      const code = await encodeSignal(
+        pc.localDescription
+      );
 
       outputCode.value = code;
 
       stage = "waiting-answer";
 
       setStatus(
-        complete
-          ? "接続コードを作成しました。相手に送ってください。"
-          : "接続情報の収集がタイムアウトしました。接続できない場合は再作成してください。",
-        complete ? "" : "error"
+        "接続コードを作成しました。相手に送ってください。"
       );
 
       connectionHelp.textContent =
-        "このコードを相手に送り、相手から返信コードが届くまで待ってください。";
+        "このコードを相手に送ってください。相手から返信コードが届いたら、入力欄に貼り付けて接続ボタンを押します。";
 
-      setMainButton("返信コードで接続");
+      setMainButton("接続");
 
-      addMessage("接続コードを作成しました。");
+      addMessage(
+        "接続コードを作成しました。"
+      );
     }
 
     // ------------------------------------------
@@ -765,13 +1015,18 @@
     // ------------------------------------------
 
     async function receiveOffer(code) {
-      setStatus("相手の接続コードを読み込んでいます...");
+      setStatus(
+        "相手の接続コードを確認しています..."
+      );
+
       setMainButton("処理中...", true);
 
       const description = await decodeSignal(code);
 
       if (description.type !== "offer") {
-        throw new Error("最初に受け取るコードは招待コードである必要があります。");
+        throw new Error(
+          "最初に受け取るコードは招待コードである必要があります。"
+        );
       }
 
       role = "answerer";
@@ -785,31 +1040,45 @@
 
       await pc.setLocalDescription(answer);
 
-      const complete = await waitForIceGathering(pc);
+      setStatus(
+        "返信用の接続候補を収集しています..."
+      );
 
-      if (pc.signalingState !== "stable") {
-        throw new Error("返信情報の作成状態が正しくありません。");
+      await waitForIceGathering(pc);
+
+      const candidateCount = countCandidates(
+        pc.localDescription.sdp
+      );
+
+      if (candidateCount === 0) {
+        throw new Error(
+          "返信側の接続候補が見つかりません。ネットワークを確認してください。"
+        );
       }
 
-      const answerCode = await encodeSignal(pc.localDescription);
+      const answerCode = await encodeSignal(
+        pc.localDescription
+      );
 
       outputCode.value = answerCode;
 
       stage = "waiting-connection";
 
       setStatus(
-        complete
-          ? "返信コードを作成しました。相手に送ってください。"
-          : "返信コードを作成しましたが、接続情報の収集が不完全な可能性があります。",
-        complete ? "" : "error"
+        "返信コードを作成しました。招待した相手に送ってください。"
       );
 
       connectionHelp.textContent =
-        "返信コードを招待した相手に送ってください。相手が接続するとチャットが始まります。";
+        "返信コードを招待した相手に送ってください。相手が接続操作をすると通信が始まります。";
 
-      setMainButton("相手の接続を待機中", true);
+      setMainButton(
+        "相手の接続を待機中",
+        true
+      );
 
-      addMessage("返信コードを作成しました。相手に送ってください。");
+      addMessage(
+        "返信コードを作成しました。相手に送ってください。"
+      );
     }
 
     // ------------------------------------------
@@ -817,27 +1086,43 @@
     // ------------------------------------------
 
     async function receiveAnswer(code) {
-      if (!peer || role !== "initiator" || stage !== "waiting-answer") {
-        throw new Error("返信コードを受け取れる状態ではありません。");
+      if (
+        !peer ||
+        role !== "initiator" ||
+        stage !== "waiting-answer"
+      ) {
+        throw new Error(
+          "返信コードを受け取れる状態ではありません。"
+        );
       }
 
-      if (peer.signalingState !== "have-local-offer") {
-        throw new Error("接続状態が正しくありません。リセットしてやり直してください。");
+      if (
+        peer.signalingState !== "have-local-offer"
+      ) {
+        throw new Error(
+          "接続状態が正しくありません。リセットしてやり直してください。"
+        );
       }
-
-      setStatus("返信コードを確認しています...");
-      setMainButton("接続中...", true);
 
       const description = await decodeSignal(code);
 
       if (description.type !== "answer") {
-        throw new Error("相手の返信コードを入力してください。");
+        throw new Error(
+          "相手の返信コードを入力してください。"
+        );
       }
 
-      // 二重設定を防止
       if (peer.remoteDescription) {
-        throw new Error("返信コードはすでに設定されています。");
+        throw new Error(
+          "返信コードはすでに設定されています。"
+        );
       }
+
+      setStatus(
+        "返信コードを設定しています..."
+      );
+
+      setMainButton("接続中...", true);
 
       await peer.setRemoteDescription(description);
 
@@ -845,12 +1130,14 @@
 
       inputCode.value = "";
 
-      setStatus("返信コードを設定しました。相手への接続を開始しています...");
+      setStatus(
+        "相手の端末に接続しています..."
+      );
 
       connectionHelp.textContent =
         "接続が完了するまで、そのままお待ちください。";
 
-      setMainButton("接続中...", true);
+      startConnectionTimeout();
     }
 
     // ------------------------------------------
@@ -866,26 +1153,28 @@
       try {
         const code = inputCode.value.trim();
 
-        // 最初の利用者：空欄なら招待コードを作成
+        // 1. 空欄なら招待コードを作成
         if (!peer && !code) {
           await createOffer();
           return;
         }
 
-        // 最初の利用者：招待コードを受け取った場合
+        // 2. 相手の招待コードがあるなら返信を作成
         if (!peer && code) {
           await receiveOffer(code);
           return;
         }
 
-        // 招待した側：返信コードを受け取った場合
+        // 3. 招待した側が返信コードを受け取る
         if (
           peer &&
           role === "initiator" &&
           stage === "waiting-answer"
         ) {
           if (!code) {
-            throw new Error("相手の返信コードを入力してください。");
+            throw new Error(
+              "相手の返信コードを入力してください。"
+            );
           }
 
           await receiveAnswer(code);
@@ -893,35 +1182,48 @@
         }
 
         if (stage === "connected") {
-          setStatus("すでに接続されています。", "connected");
+          setStatus(
+            "すでに接続されています。",
+            "connected"
+          );
           return;
         }
 
         if (stage === "waiting-connection") {
-          setStatus("相手が返信コードを設定するまでお待ちください。");
+          setStatus(
+            "相手の接続を待っています。"
+          );
           return;
         }
 
         if (stage === "connecting") {
-          setStatus("接続処理中です。しばらくお待ちください。");
+          setStatus(
+            "接続処理中です。しばらくお待ちください。"
+          );
           return;
         }
 
-        throw new Error("現在の状態では接続操作を実行できません。");
+        throw new Error(
+          "現在の状態では接続できません。リセットしてください。"
+        );
 
       } catch (error) {
         console.error(error);
 
-        setStatus(error.message || "エラーが発生しました。", "error");
+        setStatus(
+          error.message || "エラーが発生しました。",
+          "error"
+        );
 
         if (stage === "idle") {
           setMainButton("接続コードを作成");
         } else if (stage === "waiting-answer") {
-          setMainButton("返信コードで接続");
-        } else if (stage === "waiting-connection") {
-          setMainButton("相手の接続を待機中", true);
+          setMainButton("接続");
         } else {
-          setMainButton("接続できませんでした", true);
+          setMainButton(
+            "切断・リセットして再試行",
+            true
+          );
         }
 
       } finally {
@@ -949,7 +1251,10 @@
         !dataChannel ||
         dataChannel.readyState !== "open"
       ) {
-        setStatus("まだチャットに接続されていません。", "error");
+        setStatus(
+          "まだ接続されていません。",
+          "error"
+        );
         return;
       }
 
@@ -957,90 +1262,132 @@
         dataChannel.send(text);
         addMessage(text, "mine");
         messageInput.value = "";
+
       } catch (error) {
-        setStatus("メッセージを送信できませんでした。", "error");
+        setStatus(
+          "メッセージを送信できませんでした。",
+          "error"
+        );
       }
     }
 
-    sendButton.addEventListener("click", sendMessage);
+    sendButton.addEventListener(
+      "click",
+      sendMessage
+    );
 
-    messageInput.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" && !event.shiftKey) {
-        event.preventDefault();
-        sendMessage();
+    messageInput.addEventListener(
+      "keydown",
+      (event) => {
+        if (
+          event.key === "Enter" &&
+          !event.shiftKey
+        ) {
+          event.preventDefault();
+          sendMessage();
+        }
       }
-    });
+    );
 
     // ------------------------------------------
-    // Copy code
+    // Copy
     // ------------------------------------------
 
-    copyButton.addEventListener("click", async () => {
-      if (!outputCode.value) {
-        setStatus("コピーするコードがありません。", "error");
-        return;
+    copyButton.addEventListener(
+      "click",
+      async () => {
+        if (!outputCode.value) {
+          setStatus(
+            "コピーするコードがありません。",
+            "error"
+          );
+          return;
+        }
+
+        try {
+          await navigator.clipboard.writeText(
+            outputCode.value
+          );
+
+          copyButton.textContent =
+            "コピーしました！";
+
+          setTimeout(() => {
+            copyButton.textContent =
+              "コードをコピー";
+          }, 1600);
+
+        } catch (error) {
+          outputCode.focus();
+          outputCode.select();
+
+          setStatus(
+            "自動コピーできません。選択されたコードをコピーしてください。"
+          );
+        }
       }
-
-      try {
-        await navigator.clipboard.writeText(outputCode.value);
-        copyButton.textContent = "コピーしました！";
-
-        setTimeout(() => {
-          copyButton.textContent = "コードをコピー";
-        }, 1600);
-
-      } catch (error) {
-        outputCode.focus();
-        outputCode.select();
-        setStatus("自動コピーできません。コードを選択してコピーしてください。");
-      }
-    });
+    );
 
     // ------------------------------------------
     // Reset
     // ------------------------------------------
 
-    resetButton.addEventListener("click", () => {
-      closePeer();
+    resetButton.addEventListener(
+      "click",
+      () => {
+        closePeer();
 
-      role = null;
-      stage = "idle";
-      busy = false;
+        role = null;
+        stage = "idle";
+        busy = false;
+        failureReported = false;
 
-      inputCode.value = "";
-      outputCode.value = "";
+        inputCode.value = "";
+        outputCode.value = "";
 
-      messages.innerHTML = `
-        <div class="message system">
-          接続が完了すると、ここで会話できます。
-        </div>
-      `;
+        messages.innerHTML = `
+          <div class="message system">
+            接続が完了すると、ここで会話できます。
+          </div>
+        `;
 
-      setChatEnabled(false);
+        setChatEnabled(false);
 
-      setStatus("未接続｜接続コードを作成するか、相手のコードを入力してください。");
+        setStatus(
+          "未接続｜接続コードを作成するか、相手のコードを入力してください。"
+        );
 
-      setMainButton("接続コードを作成");
+        setMainButton("接続コードを作成");
 
-      connectionHelp.textContent =
-        "最初は入力欄を空欄にして、接続コードを作成してください。";
-    });
+        connectionHelp.textContent =
+          "最初は入力欄を空欄にして、接続コードを作成してください。";
 
-    mainButton.addEventListener("click", handleConnection);
+        copyButton.textContent = "コードをコピー";
+      }
+    );
+
+    mainButton.addEventListener(
+      "click",
+      handleConnection
+    );
 
     // ------------------------------------------
-    // PWA Service Worker
+    // Service Worker
     // ------------------------------------------
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker
           .register("./sw.js")
-          .catch((error) => {
-            console.warn("Service Worker:", error);
+          .catch(error => {
+            console.warn(
+              "Service Worker:",
+              error
+            );
           });
       });
     }
+
   </script>
 </body>
 </html>
