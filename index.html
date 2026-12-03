@@ -1,956 +1,1400 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080510">
-  <meta name="description" content="ANON LINK - Cyberpunk P2P Chat">
-  <title>ANON LINK | Cyberpunk P2P</title>
-  <link rel="manifest" href="./manifest.json">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080510">
+<meta name="description" content="ANON LINK - Cyberpunk P2P Chat">
+<title>ANON LINK | Cyberpunk P2P</title>
+<link rel="manifest" href="./manifest.json">
 
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap');
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap');
 
-    :root {
-      --bg: #080510;
-      --panel: #110d20;
-      --panel2: #17102a;
-      --cyan: #00f5ff;
-      --pink: #ff28bd;
-      --purple: #9d4dff;
-      --text: #f4f0ff;
-      --muted: #9289aa;
-      --border: rgba(0, 245, 255, .28);
-      --glow: 0 0 18px rgba(0, 245, 255, .22);
-    }
+:root {
+  --bg: #080510;
+  --panel: #110d20;
+  --cyan: #00f5ff;
+  --pink: #ff28bd;
+  --purple: #9d4dff;
+  --text: #f4f0ff;
+  --muted: #9289aa;
+  --border: rgba(0,245,255,.28);
+}
 
-    * {
-      box-sizing: border-box;
-    }
+* { box-sizing: border-box; }
 
-    html {
-      scroll-behavior: smooth;
-    }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  background:
+    radial-gradient(ellipse at 15% 10%,rgba(157,77,255,.15),transparent 38%),
+    radial-gradient(ellipse at 85% 25%,rgba(0,245,255,.1),transparent 35%),
+    var(--bg);
+  font-family: "Noto Sans JP", sans-serif;
+  overflow-x: hidden;
+}
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      color: var(--text);
-      background:
-        radial-gradient(ellipse at 15% 10%, rgba(157, 77, 255, .15), transparent 38%),
-        radial-gradient(ellipse at 85% 25%, rgba(0, 245, 255, .10), transparent 35%),
-        var(--bg);
-      font-family: "Noto Sans JP", sans-serif;
-      overflow-x: hidden;
-    }
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .16;
+  background-image:
+    linear-gradient(rgba(0,245,255,.08) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,245,255,.08) 1px,transparent 1px);
+  background-size: 42px 42px;
+}
 
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      opacity: .16;
-      background-image:
-        linear-gradient(rgba(0,245,255,.08) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0,245,255,.08) 1px, transparent 1px);
-      background-size: 42px 42px;
-      mask-image: linear-gradient(to bottom, black, transparent 85%);
-    }
+.container {
+  width: min(1050px,94%);
+  margin: 0 auto;
+  padding: 35px 0 55px;
+}
 
-    .container {
-      width: min(1050px, 94%);
-      margin: 0 auto;
-      padding: 35px 0 55px;
-    }
+header {
+  text-align: center;
+  padding: 28px 10px 35px;
+}
 
-    header {
-      text-align: center;
-      padding: 28px 10px 35px;
-    }
+.system-label {
+  color: var(--pink);
+  font-family: Orbitron,sans-serif;
+  font-size: 11px;
+  letter-spacing: 4px;
+  margin-bottom: 15px;
+}
 
-    .system-label {
-      color: var(--pink);
-      font-family: Orbitron, sans-serif;
-      font-size: 11px;
-      letter-spacing: 4px;
-      margin-bottom: 15px;
-      text-shadow: 0 0 12px rgba(255,40,189,.7);
-    }
+h1 {
+  font-family: Orbitron,sans-serif;
+  font-size: clamp(35px,8vw,65px);
+  letter-spacing: 5px;
+  margin: 0;
+  color: white;
+  text-shadow:
+    0 0 8px var(--cyan),
+    0 0 24px rgba(0,245,255,.8),
+    0 0 50px rgba(157,77,255,.6);
+}
 
-    h1 {
-      font-family: Orbitron, sans-serif;
-      font-size: clamp(35px, 8vw, 65px);
-      letter-spacing: 5px;
-      margin: 0;
-      color: white;
-      text-shadow:
-        0 0 8px var(--cyan),
-        0 0 24px rgba(0,245,255,.8),
-        0 0 50px rgba(157,77,255,.6);
-    }
+.subtitle {
+  color: var(--cyan);
+  font-family: Orbitron,sans-serif;
+  font-size: 12px;
+  letter-spacing: 4px;
+  margin-top: 13px;
+}
 
-    .subtitle {
-      color: var(--cyan);
-      font-family: Orbitron, sans-serif;
-      font-size: 12px;
-      letter-spacing: 4px;
-      margin-top: 13px;
-    }
+.top-line {
+  width: 150px;
+  height: 2px;
+  margin: 23px auto 0;
+  background: linear-gradient(90deg,transparent,var(--cyan),var(--pink),transparent);
+}
 
-    .top-line {
-      width: 150px;
-      height: 2px;
-      margin: 23px auto 0;
-      background: linear-gradient(90deg, transparent, var(--cyan), var(--pink), transparent);
-      box-shadow: 0 0 12px var(--cyan);
-    }
+.section {
+  position: relative;
+  background: linear-gradient(145deg,rgba(25,17,44,.96),rgba(11,9,23,.97));
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 23px;
+  margin: 18px 0;
+  box-shadow: 0 0 18px rgba(0,245,255,.22);
+  overflow: hidden;
+}
 
-    .section {
-      position: relative;
-      background: linear-gradient(145deg, rgba(25,17,44,.96), rgba(11,9,23,.97));
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 23px;
-      margin: 18px 0;
-      box-shadow: var(--glow);
-      overflow: hidden;
-    }
+.section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 75px;
+  height: 2px;
+  background: var(--cyan);
+}
 
-    .section::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 75px;
-      height: 2px;
-      background: var(--cyan);
-      box-shadow: 0 0 12px var(--cyan);
-    }
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-family: Orbitron,"Noto Sans JP",sans-serif;
+  font-size: 15px;
+  letter-spacing: 1px;
+  margin: 0 0 18px;
+  color: var(--cyan);
+}
 
-    .section-title {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      font-family: Orbitron, "Noto Sans JP", sans-serif;
-      font-size: 15px;
-      letter-spacing: 1px;
-      margin: 0 0 18px;
-      color: var(--cyan);
-    }
+.number {
+  display: inline-grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border: 1px solid var(--pink);
+  color: var(--pink);
+  border-radius: 6px;
+  font-size: 12px;
+}
 
-    .number {
-      display: inline-grid;
-      place-items: center;
-      width: 29px;
-      height: 29px;
-      border: 1px solid var(--pink);
-      color: var(--pink);
-      border-radius: 6px;
-      font-size: 12px;
-      box-shadow: 0 0 12px rgba(255,40,189,.2);
-    }
+.status-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 16px;
+  background: rgba(0,0,0,.25);
+  border: 1px solid rgba(0,245,255,.2);
+  border-radius: 9px;
+}
 
-    .status-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 16px;
-      background: rgba(0,0,0,.25);
-      border: 1px solid rgba(0,245,255,.2);
-      border-radius: 9px;
-    }
+.status-label {
+  font-family: Orbitron,sans-serif;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 2px;
+}
 
-    .status-label {
-      font-family: Orbitron, sans-serif;
-      color: var(--muted);
-      font-size: 11px;
-      letter-spacing: 2px;
-    }
+.status {
+  color: var(--cyan);
+  font-weight: 700;
+  font-size: 14px;
+}
 
-    .status {
-      color: var(--cyan);
-      font-weight: 700;
-      font-size: 14px;
-      text-shadow: 0 0 10px rgba(0,245,255,.5);
-    }
+.status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--pink);
+}
 
-    .status-dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      margin-right: 8px;
-      border-radius: 50%;
-      background: var(--pink);
-      box-shadow: 0 0 10px var(--pink);
-    }
+.status.connected .status-dot {
+  background: #39ff88;
+}
 
-    .status.connected .status-dot {
-      background: #39ff88;
-      box-shadow: 0 0 10px #39ff88;
-    }
+.description {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 14px 0 0;
+}
 
-    .description {
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.8;
-      margin: 14px 0 0;
-    }
+button {
+  border: 1px solid var(--cyan);
+  border-radius: 7px;
+  padding: 12px 17px;
+  color: #050914;
+  background: var(--cyan);
+  font-family: "Noto Sans JP",sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .2s ease;
+}
 
-    button {
-      border: 1px solid var(--cyan);
-      border-radius: 7px;
-      padding: 12px 17px;
-      color: #050914;
-      background: var(--cyan);
-      font-family: "Noto Sans JP", sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: .2s ease;
-      box-shadow: 0 0 13px rgba(0,245,255,.22);
-    }
+button:hover {
+  transform: translateY(-2px);
+}
 
-    button:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 0 23px rgba(0,245,255,.55);
-    }
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  transform: none;
+}
 
-    button:active {
-      transform: scale(.98);
-    }
+.secondary {
+  color: var(--cyan);
+  background: rgba(0,245,255,.07);
+  border-color: var(--cyan);
+}
 
-    button:focus-visible,
-    input:focus-visible,
-    textarea:focus-visible {
-      outline: 2px solid var(--pink);
-      outline-offset: 3px;
-    }
+.danger {
+  color: white;
+  background: rgba(255,40,100,.12);
+  border-color: #ff3975;
+}
 
-    .secondary {
-      color: var(--cyan);
-      background: rgba(0,245,255,.07);
-      border-color: var(--cyan);
-    }
+.pink-button {
+  color: white;
+  background: linear-gradient(100deg,#a32cff,#f52aa9);
+  border-color: var(--pink);
+}
 
-    .danger {
-      color: white;
-      background: rgba(255,40,100,.12);
-      border-color: #ff3975;
-      box-shadow: 0 0 12px rgba(255,40,100,.15);
-    }
+textarea,input {
+  width: 100%;
+  border: 1px solid rgba(157,77,255,.4);
+  border-radius: 8px;
+  padding: 13px;
+  color: white;
+  background: rgba(3,3,13,.7);
+  font-family: monospace;
+  font-size: 13px;
+  margin: 8px 0 13px;
+}
 
-    .danger:hover {
-      box-shadow: 0 0 20px rgba(255,40,100,.4);
-    }
+textarea {
+  min-height: 85px;
+  resize: vertical;
+  overflow-wrap: anywhere;
+}
 
-    .pink-button {
-      color: white;
-      background: linear-gradient(100deg, #a32cff, #f52aa9);
-      border-color: var(--pink);
-      box-shadow: 0 0 15px rgba(255,40,189,.25);
-    }
+input {
+  font-family: "Noto Sans JP",sans-serif;
+}
 
-    textarea,
-    input {
-      width: 100%;
-      border: 1px solid rgba(157,77,255,.4);
-      border-radius: 8px;
-      padding: 13px;
-      color: white;
-      background: rgba(3,3,13,.7);
-      font-family: monospace;
-      font-size: 13px;
-      margin: 8px 0 13px;
-    }
+textarea::placeholder,input::placeholder {
+  color: #756b8c;
+}
 
-    textarea {
-      min-height: 105px;
-      resize: vertical;
-      overflow-wrap: anywhere;
-    }
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 
-    input {
-      font-family: "Noto Sans JP", sans-serif;
-    }
+.button-row button {
+  flex: 1;
+  min-width: 140px;
+}
 
-    textarea::placeholder,
-    input::placeholder {
-      color: #756b8c;
-    }
+.chat-box {
+  height: 340px;
+  overflow-y: auto;
+  padding: 13px;
+  background: rgba(2,3,12,.8);
+  border: 1px solid rgba(0,245,255,.22);
+  border-radius: 10px;
+}
 
-    .button-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+.message {
+  max-width: 85%;
+  width: fit-content;
+  padding: 11px 14px;
+  margin: 9px 0;
+  border-radius: 10px;
+  border: 1px solid rgba(0,245,255,.25);
+  background: rgba(0,245,255,.08);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-size: 14px;
+  line-height: 1.6;
+}
 
-    .button-row button {
-      flex: 1;
-      min-width: 140px;
-    }
+.message.mine {
+  margin-left: auto;
+  background: rgba(157,77,255,.16);
+  border-color: rgba(255,40,189,.5);
+}
 
-    .chat-box {
-      height: 340px;
-      overflow-y: auto;
-      padding: 13px;
-      background: rgba(2,3,12,.8);
-      border: 1px solid rgba(0,245,255,.22);
-      border-radius: 10px;
-      scrollbar-color: var(--purple) #100b1d;
-    }
+.message-name {
+  color: var(--cyan);
+  font-size: 10px;
+  letter-spacing: 1px;
+  margin-bottom: 5px;
+}
 
-    .message {
-      max-width: 85%;
-      width: fit-content;
-      padding: 11px 14px;
-      margin: 9px 0;
-      border-radius: 10px;
-      border: 1px solid rgba(0,245,255,.25);
-      background: rgba(0,245,255,.08);
-      overflow-wrap: anywhere;
-      white-space: pre-wrap;
-      font-size: 14px;
-      line-height: 1.6;
-    }
+.mine .message-name {
+  color: var(--pink);
+}
 
-    .message.mine {
-      margin-left: auto;
-      background: rgba(157,77,255,.16);
-      border-color: rgba(255,40,189,.5);
-    }
+.chat-input-row {
+  display: flex;
+  align-items: stretch;
+  gap: 9px;
+  margin-top: 10px;
+}
 
-    .message-name {
-      color: var(--cyan);
-      font-size: 10px;
-      letter-spacing: 1px;
-      margin-bottom: 5px;
-    }
+.chat-input-row input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
 
-    .mine .message-name {
-      color: var(--pink);
-    }
+.chat-input-row button {
+  min-width: 95px;
+}
 
-    .chat-input-row {
-      display: flex;
-      align-items: stretch;
-      gap: 9px;
-      margin-top: 10px;
-    }
+.small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.8;
+}
 
-    .chat-input-row input {
-      flex: 1;
-      min-width: 0;
-      margin: 0;
-    }
+.footer {
+  text-align: center;
+  padding: 25px 10px 0;
+  color: #746b8d;
+  font-family: Orbitron,sans-serif;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
 
-    .chat-input-row button {
-      min-width: 95px;
-    }
+.footer span {
+  color: var(--cyan);
+}
 
-    .small {
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.8;
-    }
+.scan-line {
+  height: 1px;
+  width: 100%;
+  margin: 20px 0;
+  background: linear-gradient(90deg,transparent,var(--cyan),var(--pink),transparent);
+  opacity: .55;
+}
 
-    .footer {
-      text-align: center;
-      padding: 25px 10px 0;
-      color: #746b8d;
-      font-family: Orbitron, sans-serif;
-      font-size: 10px;
-      letter-spacing: 2px;
-    }
+.qr-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 15px;
+  margin: 12px 0;
+}
 
-    .footer span {
-      color: var(--cyan);
-    }
+.qr-box {
+  background: #fff;
+  padding: 10px;
+  border-radius: 8px;
+  min-width: 180px;
+  min-height: 180px;
+  display: grid;
+  place-items: center;
+  color: #333;
+}
 
-    .scan-line {
-      height: 1px;
-      width: 100%;
-      margin: 20px 0;
-      background: linear-gradient(90deg, transparent, var(--cyan), var(--pink), transparent);
-      opacity: .55;
-    }
+.qr-box canvas,
+.qr-box img {
+  max-width: 100%;
+  height: auto;
+}
 
-    @media (max-width: 600px) {
-      .container {
-        width: 93%;
-        padding-top: 12px;
-      }
+.qr-note {
+  flex: 1;
+  min-width: 180px;
+}
 
-      header {
-        padding: 25px 5px;
-      }
+.scanner {
+  display: none;
+  margin-top: 12px;
+}
 
-      h1 {
-        letter-spacing: 2px;
-      }
+.scanner.active {
+  display: block;
+}
 
-      .subtitle {
-        font-size: 10px;
-        letter-spacing: 2px;
-      }
+.scanner video {
+  width: 100%;
+  max-width: 420px;
+  border: 1px solid var(--cyan);
+  border-radius: 10px;
+  background: #000;
+}
 
-      .section {
-        padding: 17px 14px;
-        margin: 13px 0;
-      }
+.scanner-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
 
-      .section-title {
-        font-size: 13px;
-      }
+@media(max-width:600px) {
+  .container {
+    width: 93%;
+    padding-top: 12px;
+  }
 
-      .status-box {
-        align-items: flex-start;
-        flex-direction: column;
-      }
+  header {
+    padding: 25px 5px;
+  }
 
-      .button-row {
-        flex-direction: column;
-      }
+  h1 {
+    letter-spacing: 2px;
+  }
 
-      .button-row button {
-        width: 100%;
-      }
+  .subtitle {
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
 
-      .chat-box {
-        height: 300px;
-      }
+  .section {
+    padding: 17px 14px;
+    margin: 13px 0;
+  }
 
-      .chat-input-row {
-        flex-direction: column;
-      }
+  .section-title {
+    font-size: 13px;
+  }
 
-      .chat-input-row button {
-        width: 100%;
-        min-height: 45px;
-      }
+  .status-box {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 
-      .message {
-        max-width: 94%;
-      }
-    }
+  .button-row {
+    flex-direction: column;
+  }
 
-    @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
-        scroll-behavior: auto !important;
-        transition: none !important;
-      }
-    }
-  </style>
+  .button-row button {
+    width: 100%;
+  }
+
+  .chat-box {
+    height: 300px;
+  }
+
+  .chat-input-row {
+    flex-direction: column;
+  }
+
+  .chat-input-row button {
+    width: 100%;
+    min-height: 45px;
+  }
+
+  .message {
+    max-width: 94%;
+  }
+
+  .qr-wrap {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+</style>
 </head>
 
 <body>
-  <main class="container">
+<main class="container">
 
-    <header>
-      <div class="system-label">PRIVATE NETWORK // SYSTEM ONLINE</div>
-      <h1>ANON LINK</h1>
-      <div class="subtitle">CYBERPUNK PEER TO PEER CHAT</div>
-      <div class="top-line"></div>
-    </header>
+<header>
+  <div class="system-label">PRIVATE NETWORK // SYSTEM ONLINE</div>
+  <h1>ANON LINK</h1>
+  <div class="subtitle">CYBERPUNK PEER TO PEER CHAT</div>
+  <div class="top-line"></div>
+</header>
 
-    <section class="section">
-      <h2 class="section-title">
-        <span class="number">00</span>
-        SYSTEM STATUS
-      </h2>
+<section class="section">
+  <h2 class="section-title">
+    <span class="number">00</span>
+    SYSTEM STATUS
+  </h2>
 
-      <div class="status-box">
-        <div>
-          <div class="status-label">CONNECTION STATUS</div>
-          <div class="status" id="status">
-            <span class="status-dot"></span>
-            未接続
-          </div>
-        </div>
-
-        <button class="danger" id="leaveButton">
-          接続終了・退出
-        </button>
+  <div class="status-box">
+    <div>
+      <div class="status-label">CONNECTION STATUS</div>
+      <div class="status" id="status">
+        <span class="status-dot"></span>未接続
       </div>
+    </div>
+    <button class="danger" id="leaveButton">接続終了・退出</button>
+  </div>
 
-      <p class="description">
-        ANON LINKはWebRTCを利用したP2Pチャットです。
-        接続後のメッセージは相手のブラウザへ直接送信します。
-      </p>
-    </section>
+  <p class="description">
+    ANON LINKはWebRTCを利用したP2Pチャットです。
+    接続後のメッセージは相手のブラウザへ直接送信します。
+  </p>
+</section>
 
-    <section class="section">
-      <h2 class="section-title">
-        <span class="number">01</span>
-        CREATE CONNECTION
-      </h2>
+<section class="section">
+  <h2 class="section-title">
+    <span class="number">01</span>
+    CREATE CONNECTION
+  </h2>
 
-      <p class="description">
-        接続を開始する側はこちら。
-        接続情報を作成して相手に共有してください。
-      </p>
+  <p class="description">
+    接続を開始する側はこちら。接続情報を作成して相手に共有してください。
+  </p>
 
-      <button class="pink-button" id="createButton">
-        接続情報を作成
-      </button>
+  <button class="pink-button" id="createButton">接続情報を作成</button>
 
-      <textarea
-        id="offerOutput"
-        placeholder="生成された接続情報がここに表示されます"
-        readonly
-      ></textarea>
+  <textarea id="offerOutput"
+    placeholder="圧縮された接続情報がここに表示されます"
+    readonly></textarea>
 
-      <button class="secondary" id="copyOfferButton">
-        接続情報をコピー
-      </button>
-    </section>
+  <div class="button-row">
+    <button class="secondary" id="copyOfferButton">接続情報をコピー</button>
+  </div>
 
-    <section class="section">
-      <h2 class="section-title">
-        <span class="number">02</span>
-        JOIN CONNECTION
-      </h2>
+  <div class="qr-wrap">
+    <div class="qr-box" id="offerQr">QRコードはここに表示されます</div>
+    <div class="qr-note small">
+      このQRコードを相手に読み取ってもらってください。
+      QRが表示されない場合は、上の文字列をコピーして共有できます。
+    </div>
+  </div>
+</section>
 
-      <p class="description">
-        相手から受け取った接続情報を貼り付けてください。
-      </p>
+<section class="section">
+  <h2 class="section-title">
+    <span class="number">02</span>
+    JOIN CONNECTION
+  </h2>
 
-      <textarea
-        id="offerInput"
-        placeholder="相手の接続情報を貼り付け"
-      ></textarea>
+  <p class="description">
+    相手から受け取った接続情報を貼り付けるか、QRコードを読み取ってください。
+  </p>
 
-      <button id="answerButton">
-        返答情報を作成
-      </button>
+  <textarea id="offerInput"
+    placeholder="相手の接続情報（AL1.で始まる文字列）を貼り付け"></textarea>
 
-      <div class="scan-line"></div>
+  <div class="button-row">
+    <button class="secondary" id="scanOfferButton">相手のQRを読み取る</button>
+    <button id="answerButton">返答情報を作成</button>
+  </div>
 
-      <p class="description">
-        作成された返答情報を最初の相手に送ってください。
-      </p>
+  <div class="scanner" id="offerScanner">
+    <video id="offerVideo" playsinline></video>
+    <div class="scanner-actions">
+      <button class="secondary" id="stopOfferScan">読み取りを終了</button>
+    </div>
+  </div>
 
-      <textarea
-        id="answerOutput"
-        placeholder="返答情報がここに表示されます"
-        readonly
-      ></textarea>
+  <div class="scan-line"></div>
 
-      <button class="secondary" id="copyAnswerButton">
-        返答情報をコピー
-      </button>
-    </section>
+  <p class="description">
+    作成された返答情報を最初に接続情報を作成した相手に送ってください。
+  </p>
 
-    <section class="section">
-      <h2 class="section-title">
-        <span class="number">03</span>
-        FINAL CONNECTION
-      </h2>
+  <textarea id="answerOutput"
+    placeholder="圧縮された返答情報がここに表示されます"
+    readonly></textarea>
 
-      <p class="description">
-        最初に接続情報を作成した側は、相手から受け取った返答情報を貼り付けてください。
-      </p>
+  <button class="secondary" id="copyAnswerButton">返答情報をコピー</button>
 
-      <textarea
-        id="answerInput"
-        placeholder="相手の返答情報を貼り付け"
-      ></textarea>
+  <div class="qr-wrap">
+    <div class="qr-box" id="answerQr">QRコードはここに表示されます</div>
+    <div class="qr-note small">
+      このQRコードを最初の相手に読み取ってもらってください。
+    </div>
+  </div>
+</section>
 
-      <button class="pink-button" id="connectButton">
-        相手と接続する
-      </button>
-    </section>
+<section class="section">
+  <h2 class="section-title">
+    <span class="number">03</span>
+    FINAL CONNECTION
+  </h2>
 
-    <section class="section">
-      <h2 class="section-title">
-        <span class="number">04</span>
-        PRIVATE CHAT
-      </h2>
+  <p class="description">
+    最初に接続情報を作成した側は、相手から受け取った返答情報を貼り付けるか、QRコードを読み取ってください。
+  </p>
 
-      <div class="chat-box" id="messages">
-        <div class="small">
-          SYSTEM MESSAGE<br>
-          接続完了後、ここでチャットできます。
-        </div>
-      </div>
+  <textarea id="answerInput"
+    placeholder="相手の返答情報（AL1.で始まる文字列）を貼り付け"></textarea>
 
-      <div class="chat-input-row">
-        <input
-          id="messageInput"
-          type="text"
-          maxlength="2000"
-          placeholder="メッセージを入力..."
-          autocomplete="off"
-        >
-        <button id="sendButton">
-          送信
-        </button>
-      </div>
+  <div class="button-row">
+    <button class="secondary" id="scanAnswerButton">相手のQRを読み取る</button>
+    <button class="pink-button" id="connectButton">相手と接続する</button>
+  </div>
 
-      <p class="small">
-        ※ 接続されていない場合はメッセージを送信できません。
-      </p>
-    </section>
+  <div class="scanner" id="answerScanner">
+    <video id="answerVideo" playsinline></video>
+    <div class="scanner-actions">
+      <button class="secondary" id="stopAnswerScan">読み取りを終了</button>
+    </div>
+  </div>
+</section>
 
-    <section class="section">
-      <h2 class="section-title">
-        <span class="number">INFO</span>
-        SECURITY INFORMATION
-      </h2>
+<section class="section">
+  <h2 class="section-title">
+    <span class="number">04</span>
+    PRIVATE CHAT
+  </h2>
 
-      <p class="small">
-        ・アカウント登録は不要です。<br>
-        ・この試作版はチャットメッセージをサーバーに保存しません。<br>
-        ・退出すると画面のメッセージと接続情報を消去します。<br>
-        ・通信相手による保存やスクリーンショットまでは防げません。<br>
-        ・接続情報にネットワーク情報が含まれる場合があります。<br>
-        ・現在はSTUN/TURNサーバーを利用しない設定です。異なるネットワーク間では接続できない場合があります。
-      </p>
-    </section>
+  <div class="chat-box" id="messages">
+    <div class="small">
+      SYSTEM MESSAGE<br>
+      接続完了後、ここでチャットできます。
+    </div>
+  </div>
 
-    <footer class="footer">
-      ANON LINK <span>///</span> PRIVATE COMMUNICATION
-    </footer>
+  <div class="chat-input-row">
+    <input id="messageInput"
+      type="text"
+      maxlength="2000"
+      placeholder="メッセージを入力..."
+      autocomplete="off">
+    <button id="sendButton">送信</button>
+  </div>
 
-  </main>
+  <p class="small">
+    ※ 接続されていない場合はメッセージを送信できません。
+  </p>
+</section>
 
-  <script>
-    let peer = null;
-    let channel = null;
+<section class="section">
+  <h2 class="section-title">
+    <span class="number">INFO</span>
+    SECURITY INFORMATION
+  </h2>
 
-    const statusElement = document.getElementById("status");
-    const messagesElement = document.getElementById("messages");
+  <p class="small">
+    ・アカウント登録は不要です。<br>
+    ・この試作版はチャットメッセージをサーバーに保存しません。<br>
+    ・退出すると画面のメッセージと接続情報を消去します。<br>
+    ・通信相手による保存やスクリーンショットまでは防げません。<br>
+    ・接続情報にネットワーク情報が含まれる場合があります。<br>
+    ・STUN/TURNサーバーを利用しない設定です。異なるネットワーク間では接続できない場合があります。<br>
+    ・接続情報の圧縮は短縮・共有を簡単にするもので、暗号化ではありません。
+  </p>
+</section>
 
-    function setStatus(message, connected = false) {
-      statusElement.classList.toggle("connected", connected);
-      statusElement.innerHTML =
-        '<span class="status-dot"></span>' + message;
+<footer class="footer">
+  ANON LINK <span>///</span> PRIVATE COMMUNICATION
+</footer>
+
+</main>
+
+<!-- QRコード生成ライブラリ -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+"use strict";
+
+let peer = null;
+let channel = null;
+
+let busy = {
+  create: false,
+  answer: false,
+  connect: false
+};
+
+let activeScanner = null;
+
+const $ = id => document.getElementById(id);
+
+const statusElement = $("status");
+const messagesElement = $("messages");
+
+function setStatus(message, connected = false) {
+  statusElement.classList.toggle("connected", connected);
+  statusElement.replaceChildren();
+
+  const dot = document.createElement("span");
+  dot.className = "status-dot";
+
+  statusElement.append(dot, document.createTextNode(message));
+}
+
+function addMessage(message, mine = false) {
+  const div = document.createElement("div");
+  div.className = mine ? "message mine" : "message";
+
+  const name = document.createElement("div");
+  name.className = "message-name";
+  name.textContent = mine ? "YOU" : "PEER";
+
+  const content = document.createElement("div");
+  content.textContent = String(message);
+
+  div.append(name, content);
+
+  messagesElement.appendChild(div);
+  messagesElement.scrollTop = messagesElement.scrollHeight;
+}
+
+function closeExistingConnection() {
+  stopScanner();
+
+  if (channel) {
+    channel.onopen = null;
+    channel.onclose = null;
+    channel.onerror = null;
+    channel.onmessage = null;
+
+    try {
+      channel.close();
+    } catch {}
+
+    channel = null;
+  }
+
+  if (peer) {
+    peer.onconnectionstatechange = null;
+    peer.ondatachannel = null;
+
+    try {
+      peer.close();
+    } catch {}
+
+    peer = null;
+  }
+}
+
+function setupChannel(dataChannel) {
+  channel = dataChannel;
+
+  channel.onopen = () => {
+    setStatus("接続完了", true);
+    addMessage("接続が完了しました。チャットを開始できます。");
+  };
+
+  channel.onclose = () => {
+    setStatus("接続終了");
+  };
+
+  channel.onerror = () => {
+    setStatus("通信エラー");
+  };
+
+  channel.onmessage = event => {
+    addMessage(event.data);
+  };
+}
+
+function setupPeer() {
+  const connection = new RTCPeerConnection({
+    iceServers: []
+  });
+
+  peer = connection;
+
+  connection.onconnectionstatechange = () => {
+    if (peer !== connection) return;
+
+    const state = connection.connectionState;
+
+    if (state === "connected") {
+      setStatus("接続完了", true);
+    } else if (state === "connecting") {
+      setStatus("接続処理中...");
+    } else if (state === "disconnected") {
+      setStatus("接続が切断されました");
+    } else if (state === "failed") {
+      setStatus("接続に失敗しました");
+    } else if (state === "closed") {
+      setStatus("接続終了");
+    }
+  };
+
+  connection.ondatachannel = event => {
+    if (peer === connection) {
+      setupChannel(event.channel);
+    }
+  };
+
+  return connection;
+}
+
+function waitForIce(connection) {
+  return new Promise(resolve => {
+    if (connection.iceGatheringState === "complete") {
+      return resolve();
     }
 
-    function addMessage(message, mine = false) {
-      const div = document.createElement("div");
-      div.className = mine ? "message mine" : "message";
+    let finished = false;
 
-      const name = document.createElement("div");
-      name.className = "message-name";
-      name.textContent = mine ? "YOU" : "PEER";
+    const finish = () => {
+      if (finished) return;
 
-      const content = document.createElement("div");
-      content.textContent = message;
+      finished = true;
+      clearTimeout(timeout);
 
-      div.appendChild(name);
-      div.appendChild(content);
+      connection.removeEventListener(
+        "icegatheringstatechange",
+        check
+      );
 
-      messagesElement.appendChild(div);
-      messagesElement.scrollTop = messagesElement.scrollHeight;
+      resolve();
+    };
+
+    const check = () => {
+      if (connection.iceGatheringState === "complete") {
+        finish();
+      }
+    };
+
+    const timeout = setTimeout(finish, 25000);
+
+    connection.addEventListener(
+      "icegatheringstatechange",
+      check
+    );
+  });
+}
+
+/* 接続情報の圧縮 */
+
+function bytesToBase64Url(bytes) {
+  let binary = "";
+
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+
+  return btoa(binary)
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/g, "");
+}
+
+function base64UrlToBytes(text) {
+  const base64 = text
+    .replace(/-/g, "+")
+    .replace(/_/g, "/");
+
+  const padded = base64 +
+    "=".repeat((4 - base64.length % 4) % 4);
+
+  const binary = atob(padded);
+
+  return Uint8Array.from(
+    binary,
+    c => c.charCodeAt(0)
+  );
+}
+
+async function packDescription(description) {
+  const json = JSON.stringify(description);
+
+  if ("CompressionStream" in window) {
+    try {
+      const stream = new Blob([json])
+        .stream()
+        .pipeThrough(new CompressionStream("deflate"));
+
+      const buffer = await new Response(stream).arrayBuffer();
+
+      return "AL1." +
+        bytesToBase64Url(new Uint8Array(buffer));
+
+    } catch (error) {
+      console.warn("圧縮を利用できないため通常形式にします", error);
+    }
+  }
+
+  return json;
+}
+
+async function unpackDescription(text, expectedType) {
+  let data;
+
+  if (text.startsWith("AL1.")) {
+    if (!("DecompressionStream" in window)) {
+      throw new Error(
+        "このブラウザは圧縮接続情報に対応していません。Chromeの最新版を利用してください。"
+      );
     }
 
-    function setupChannel() {
-      if (!channel) return;
+    const bytes = base64UrlToBytes(text.slice(4));
 
-      channel.onopen = () => {
-        setStatus("接続完了", true);
-        addMessage("接続が完了しました。チャットを開始できます。");
-      };
+    const stream = new Blob([bytes])
+      .stream()
+      .pipeThrough(new DecompressionStream("deflate"));
 
-      channel.onclose = () => {
-        setStatus("接続終了");
-      };
+    const json = await new Response(stream).text();
 
-      channel.onerror = () => {
-        setStatus("通信エラー");
-      };
+    data = JSON.parse(json);
 
-      channel.onmessage = (event) => {
-        addMessage(event.data);
-      };
+  } else {
+    data = JSON.parse(text);
+  }
+
+  if (
+    !data ||
+    data.type !== expectedType ||
+    typeof data.sdp !== "string"
+  ) {
+    throw new Error(
+      "正しい" +
+      (expectedType === "offer" ? "接続情報" : "返答情報") +
+      "ではありません。"
+    );
+  }
+
+  return data;
+}
+
+/* QRコード表示 */
+
+function showQr(elementId, value) {
+  const box = $(elementId);
+
+  box.replaceChildren();
+
+  if (!value) {
+    box.textContent = "QRコードはここに表示されます";
+    return;
+  }
+
+  if (typeof QRCode === "undefined") {
+    box.textContent =
+      "QR生成ライブラリを読み込めませんでした。文字列をコピーして共有してください。";
+    return;
+  }
+
+  try {
+    new QRCode(box, {
+      text: value,
+      width: 200,
+      height: 200,
+      colorDark: "#080510",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.M
+    });
+
+  } catch (error) {
+    box.textContent =
+      "QRコードを作成できません。文字列をコピーして共有してください。";
+  }
+}
+
+/* 接続情報を作成する側 */
+
+async function createConnection() {
+  if (busy.create) return;
+
+  busy.create = true;
+  $("createButton").disabled = true;
+
+  try {
+    closeExistingConnection();
+
+    $("offerOutput").value = "";
+    $("answerInput").value = "";
+
+    showQr("offerQr", "");
+    showQr("answerQr", "");
+
+    const connection = setupPeer();
+
+    const dataChannel =
+      connection.createDataChannel("anon-link");
+
+    setupChannel(dataChannel);
+
+    const offer = await connection.createOffer();
+
+    if (peer !== connection) return;
+
+    await connection.setLocalDescription(offer);
+
+    await waitForIce(connection);
+
+    if (peer !== connection) return;
+
+    const compact = await packDescription(
+      connection.localDescription
+    );
+
+    $("offerOutput").value = compact;
+
+    showQr("offerQr", compact);
+
+    setStatus("接続情報を作成しました");
+
+  } catch (error) {
+    setStatus("作成エラー：" + error.message);
+
+  } finally {
+    busy.create = false;
+    $("createButton").disabled = false;
+  }
+}
+
+/* 接続情報を受け取る側 */
+
+async function createAnswer() {
+  if (busy.answer) return;
+
+  busy.answer = true;
+  $("answerButton").disabled = true;
+
+  try {
+    const offerText = $("offerInput").value.trim();
+
+    if (!offerText) {
+      throw new Error("相手の接続情報を入力してください。");
     }
 
-    function closeExistingConnection() {
-      if (channel) {
-        channel.close();
-        channel = null;
+    closeExistingConnection();
+
+    $("answerOutput").value = "";
+    showQr("answerQr", "");
+
+    const offer = await unpackDescription(
+      offerText,
+      "offer"
+    );
+
+    const connection = setupPeer();
+
+    await connection.setRemoteDescription(offer);
+
+    if (peer !== connection) return;
+
+    const answer = await connection.createAnswer();
+
+    await connection.setLocalDescription(answer);
+
+    await waitForIce(connection);
+
+    if (peer !== connection) return;
+
+    const compact = await packDescription(
+      connection.localDescription
+    );
+
+    $("answerOutput").value = compact;
+
+    showQr("answerQr", compact);
+
+    setStatus("返答情報を作成しました");
+
+  } catch (error) {
+    setStatus("作成エラー：" + error.message);
+
+  } finally {
+    busy.answer = false;
+    $("answerButton").disabled = false;
+  }
+}
+
+/* 最後の接続処理 */
+
+async function connectToPeer() {
+  if (busy.connect) return;
+
+  busy.connect = true;
+  $("connectButton").disabled = true;
+
+  try {
+    const answerText = $("answerInput").value.trim();
+
+    if (!answerText) {
+      throw new Error("相手の返答情報を入力してください。");
+    }
+
+    if (!peer) {
+      throw new Error("先に「接続情報を作成」を押してください。");
+    }
+
+    const connection = peer;
+
+    /* Answerの二重設定を防ぐ */
+    if (
+      connection.remoteDescription &&
+      connection.remoteDescription.type === "answer"
+    ) {
+      setStatus("返答情報は設定済みです。接続を確認しています...");
+      return;
+    }
+
+    if (connection.signalingState !== "have-local-offer") {
+      throw new Error(
+        "接続情報を作成した直後の状態ではありません。最初から接続情報を作り直してください。"
+      );
+    }
+
+    const answer = await unpackDescription(
+      answerText,
+      "answer"
+    );
+
+    if (peer !== connection) {
+      throw new Error(
+        "接続がリセットされました。もう一度お試しください。"
+      );
+    }
+
+    if (connection.signalingState !== "have-local-offer") {
+      if (
+        connection.remoteDescription &&
+        connection.remoteDescription.type === "answer"
+      ) {
+        setStatus("返答情報は設定済みです。接続を確認しています...");
+        return;
       }
 
-      if (peer) {
-        peer.close();
-        peer = null;
+      throw new Error(
+        "接続状態が変わりました。接続情報を作り直してください。"
+      );
+    }
+
+    await connection.setRemoteDescription(answer);
+
+    setStatus("相手との接続を確認中...");
+
+  } catch (error) {
+    setStatus("接続エラー：" + error.message);
+
+  } finally {
+    busy.connect = false;
+    $("connectButton").disabled = false;
+  }
+}
+
+/* メッセージ送信 */
+
+function sendMessage() {
+  const input = $("messageInput");
+  const message = input.value.trim();
+
+  if (!message) return;
+
+  if (!channel || channel.readyState !== "open") {
+    alert("まだ相手と接続されていません。");
+    return;
+  }
+
+  try {
+    channel.send(message);
+    addMessage(message, true);
+
+    input.value = "";
+    input.focus();
+
+  } catch (error) {
+    setStatus("送信エラー：" + error.message);
+  }
+}
+
+/* コピー */
+
+async function copyText(elementId) {
+  const value = $(elementId).value;
+
+  if (!value) {
+    alert("コピーする情報がありません。");
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(value);
+    alert("コピーしました。");
+
+  } catch {
+    const element = $(elementId);
+
+    element.focus();
+    element.select();
+
+    alert("文字を選択しました。コピーしてください。");
+  }
+}
+
+/* QRコード読み取り */
+
+async function startScanner(target) {
+  stopScanner();
+
+  const video = target === "offer"
+    ? $("offerVideo")
+    : $("answerVideo");
+
+  const panel = target === "offer"
+    ? $("offerScanner")
+    : $("answerScanner");
+
+  if (!("BarcodeDetector" in window)) {
+    alert(
+      "このブラウザではカメラQR読み取りに対応していません。Chromeを最新版にするか、接続情報をコピーして貼り付けてください。"
+    );
+    return;
+  }
+
+  if (
+    !navigator.mediaDevices ||
+    !navigator.mediaDevices.getUserMedia
+  ) {
+    alert(
+      "カメラを利用できません。HTTPSで開いているか確認してください。"
+    );
+    return;
+  }
+
+  try {
+    const detector = new BarcodeDetector({
+      formats: ["qr_code"]
+    });
+
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: "environment"
+      },
+      audio: false
+    });
+
+    activeScanner = {
+      stream,
+      video,
+      panel,
+      target,
+      detector,
+      stopped: false
+    };
+
+    video.srcObject = stream;
+    panel.classList.add("active");
+
+    await video.play();
+
+    const scan = async () => {
+      const current = activeScanner;
+
+      if (
+        !current ||
+        current.stopped ||
+        current.video !== video
+      ) {
+        return;
       }
-    }
 
-    function setupPeer() {
-      peer = new RTCPeerConnection({
-        iceServers: []
-      });
+      try {
+        if (video.readyState >= 2) {
+          const codes = await detector.detect(video);
 
-      peer.onconnectionstatechange = () => {
-        if (!peer) return;
+          if (codes.length && codes[0].rawValue) {
+            const value = codes[0].rawValue.trim();
 
-        const state = peer.connectionState;
+            if (target === "offer") {
+              $("offerInput").value = value;
+            } else {
+              $("answerInput").value = value;
+            }
 
-        if (state === "connected") {
-          setStatus("接続完了", true);
-        } else if (state === "connecting") {
-          setStatus("接続処理中...");
-        } else if (state === "disconnected") {
-          setStatus("接続が切断されました");
-        } else if (state === "failed") {
-          setStatus("接続に失敗しました");
-        } else if (state === "closed") {
-          setStatus("接続終了");
-        }
-      };
+            stopScanner();
 
-      peer.ondatachannel = (event) => {
-        channel = event.channel;
-        setupChannel();
-      };
-
-      return peer;
-    }
-
-    function waitForIce(connection) {
-      return new Promise((resolve) => {
-        if (connection.iceGatheringState === "complete") {
-          resolve();
-          return;
-        }
-
-        let finished = false;
-
-        function finish() {
-          if (finished) return;
-          finished = true;
-
-          clearTimeout(timeout);
-          connection.removeEventListener(
-            "icegatheringstatechange",
-            checkState
-          );
-
-          resolve();
-        }
-
-        function checkState() {
-          if (connection.iceGatheringState === "complete") {
-            finish();
+            setStatus("QRコードを読み取りました");
+            return;
           }
         }
 
-        const timeout = setTimeout(finish, 30000);
-
-        connection.addEventListener(
-          "icegatheringstatechange",
-          checkState
-        );
-      });
-    }
-
-    async function createConnection() {
-      try {
-        closeExistingConnection();
-
-        document.getElementById("offerOutput").value = "";
-
-        setupPeer();
-
-        channel = peer.createDataChannel("anon-link");
-        setupChannel();
-
-        const offer = await peer.createOffer();
-
-        await peer.setLocalDescription(offer);
-        await waitForIce(peer);
-
-        document.getElementById("offerOutput").value =
-          JSON.stringify(peer.localDescription);
-
-        setStatus("接続情報を作成しました");
-
       } catch (error) {
-        setStatus("エラー：" + error.message);
+        console.warn("QR scan error", error);
       }
+
+      if (activeScanner && !activeScanner.stopped) {
+        requestAnimationFrame(scan);
+      }
+    };
+
+    requestAnimationFrame(scan);
+
+  } catch (error) {
+    stopScanner();
+
+    alert(
+      "カメラを起動できませんでした。ブラウザのカメラ使用を許可してください。"
+    );
+  }
+}
+
+function stopScanner() {
+  if (!activeScanner) return;
+
+  activeScanner.stopped = true;
+
+  activeScanner.stream.getTracks().forEach(track => {
+    track.stop();
+  });
+
+  activeScanner.video.srcObject = null;
+  activeScanner.panel.classList.remove("active");
+
+  activeScanner = null;
+}
+
+/* 退出 */
+
+function leaveChat() {
+  closeExistingConnection();
+
+  messagesElement.replaceChildren();
+
+  $("offerOutput").value = "";
+  $("offerInput").value = "";
+  $("answerOutput").value = "";
+  $("answerInput").value = "";
+  $("messageInput").value = "";
+
+  showQr("offerQr", "");
+  showQr("answerQr", "");
+
+  setStatus("退出しました");
+
+  addMessage("接続を終了しました。");
+}
+
+/* ボタン設定 */
+
+$("createButton").addEventListener(
+  "click",
+  createConnection
+);
+
+$("answerButton").addEventListener(
+  "click",
+  createAnswer
+);
+
+$("connectButton").addEventListener(
+  "click",
+  connectToPeer
+);
+
+$("sendButton").addEventListener(
+  "click",
+  sendMessage
+);
+
+$("messageInput").addEventListener(
+  "keydown",
+  event => {
+    if (event.key === "Enter") {
+      sendMessage();
     }
+  }
+);
 
-    async function createAnswer() {
-      try {
-        const offerText =
-          document.getElementById("offerInput").value.trim();
+$("leaveButton").addEventListener(
+  "click",
+  leaveChat
+);
 
-        if (!offerText) {
-          alert("相手の接続情報を入力してください");
-          return;
-        }
+$("copyOfferButton").addEventListener(
+  "click",
+  () => copyText("offerOutput")
+);
 
-        closeExistingConnection();
+$("copyAnswerButton").addEventListener(
+  "click",
+  () => copyText("answerOutput")
+);
 
-        document.getElementById("answerOutput").value = "";
+$("scanOfferButton").addEventListener(
+  "click",
+  () => startScanner("offer")
+);
 
-        const offer = JSON.parse(offerText);
+$("scanAnswerButton").addEventListener(
+  "click",
+  () => startScanner("answer")
+);
 
-        if (
-          !offer ||
-          offer.type !== "offer" ||
-          typeof offer.sdp !== "string"
-        ) {
-          throw new Error("正しい接続情報ではありません");
-        }
+$("stopOfferScan").addEventListener(
+  "click",
+  stopScanner
+);
 
-        setupPeer();
+$("stopAnswerScan").addEventListener(
+  "click",
+  stopScanner
+);
 
-        await peer.setRemoteDescription(offer);
+/* PWA */
 
-        const answer = await peer.createAnswer();
-
-        await peer.setLocalDescription(answer);
-        await waitForIce(peer);
-
-        document.getElementById("answerOutput").value =
-          JSON.stringify(peer.localDescription);
-
-        setStatus("返答情報を作成しました");
-
-      } catch (error) {
-        setStatus("エラー：" + error.message);
-      }
-    }
-
-    async function connectToPeer() {
-      try {
-        const answerText =
-          document.getElementById("answerInput").value.trim();
-
-        if (!answerText) {
-          alert("相手の返答情報を入力してください");
-          return;
-        }
-
-        if (!peer) {
-          alert("先に接続情報を作成してください");
-          return;
-        }
-
-        const answer = JSON.parse(answerText);
-
-        if (
-          !answer ||
-          answer.type !== "answer" ||
-          typeof answer.sdp !== "string"
-        ) {
-          throw new Error("正しい返答情報ではありません");
-        }
-
-        await peer.setRemoteDescription(answer);
-
-        setStatus("相手との接続を確認中...");
-
-      } catch (error) {
-        setStatus("エラー：" + error.message);
-      }
-    }
-
-    function sendMessage() {
-      const input = document.getElementById("messageInput");
-      const message = input.value.trim();
-
-      if (!message) return;
-
-      if (!channel || channel.readyState !== "open") {
-        alert("まだ相手と接続されていません");
-        return;
-      }
-
-      try {
-        channel.send(message);
-        addMessage(message, true);
-        input.value = "";
-        input.focus();
-      } catch (error) {
-        setStatus("送信エラー：" + error.message);
-      }
-    }
-
-    async function copyText(elementId) {
-      const value = document.getElementById(elementId).value;
-
-      if (!value) {
-        alert("コピーする情報がありません");
-        return;
-      }
-
-      try {
-        await navigator.clipboard.writeText(value);
-        alert("コピーしました");
-      } catch {
-        const element = document.getElementById(elementId);
-        element.focus();
-        element.select();
-
-        alert("文字を選択しました。コピーしてください。");
-      }
-    }
-
-    function leaveChat() {
-      closeExistingConnection();
-
-      messagesElement.replaceChildren();
-
-      document.getElementById("offerOutput").value = "";
-      document.getElementById("offerInput").value = "";
-      document.getElementById("answerOutput").value = "";
-      document.getElementById("answerInput").value = "";
-      document.getElementById("messageInput").value = "";
-
-      setStatus("退出しました");
-
-      addMessage("接続を終了しました。");
-    }
-
-    document.getElementById("createButton")
-      .addEventListener("click", createConnection);
-
-    document.getElementById("answerButton")
-      .addEventListener("click", createAnswer);
-
-    document.getElementById("connectButton")
-      .addEventListener("click", connectToPeer);
-
-    document.getElementById("sendButton")
-      .addEventListener("click", sendMessage);
-
-    document.getElementById("messageInput")
-      .addEventListener("keydown", (event) => {
-        if (event.key === "Enter") {
-          sendMessage();
-        }
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => {
+        console.error("Service Worker error:", error);
       });
-
-    document.getElementById("leaveButton")
-      .addEventListener("click", leaveChat);
-
-    document.getElementById("copyOfferButton")
-      .addEventListener("click", () => {
-        copyText("offerOutput");
-      });
-
-    document.getElementById("copyAnswerButton")
-      .addEventListener("click", () => {
-        copyText("answerOutput");
-      });
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js")
-          .catch((error) => {
-            console.error("Service Worker error:", error);
-          });
-      });
-    }
-  </script>
+  });
+}
+</script>
 </body>
 </html>
